@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 4 - Usability Testing & Analysis Dashboard</title>
+    <style>
+        :root {
+            --bg-canvas: #f8fafc;
+            --bg-surface: #ffffff;
+            --primary: #4f46e5;
+            --coral-accent: #ff5a5f;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* --- TEST LAYOUT SPLIT --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- FORM ELEMENTS --- */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .input-field, select {
+            width: 100%;
+            height: 40px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0 12px;
+            font-size: 14px;
+            outline: none;
+            background-color: var(--bg-canvas);
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--text-main);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--primary);
+        }
+
+        /* --- ANALYSIS METRICS DISPLAY --- */
+        .metrics-summary-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            background-color: var(--bg-canvas);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Live Table Logs */
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .log-table th {
+            text-align: left;
+            padding: 10px;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border-color);
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .log-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success { background-color: #e6f9f0; color: var(--success); }
+        .badge-fail { background-color: #fdf2f2; color: var(--coral-accent); }
+
+        /* Report Improvements Box */
+        .insights-box {
+            background-color: #f0fdf4;
+            border-left: 4px solid var(--success);
+            padding: 16px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Main Document Header -->
+        <header>
+            <h1>Usability Testing & Analysis Dashboard</h1>
+            <p class="subtitle">Log active tester observations, evaluate scenarios, and view instant performance findings (Task 4)</p>
+        </header>
+
+        <div class="dashboard-grid">
+            
+            <!-- LEFT PANEL: PREPARE PLAN & LOG SESSIONS -->
+            <div class="left-pane">
+                <div class="card">
+                    <div class="card-title">📋 1. Setup Session Scenario</div>
+                    <div class="form-group">
+                        <label>Active Test Plan Scenario</label>
+                        <select id="scenarioPlan" class="input-field" style="background: white;">
+                            <option>[Scenario A] Create a new route in under 60 seconds</option>
+                            <option>[Scenario B] Navigate to active destination itinerary details</option>
+                            <option>[Scenario C] Modify travel preferences via configuration</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">👤 2. Log Sample User Metrics</div>
+                    
+                    <div class="form-group">
+                        <label>User Identifier / Alias</label>
+                        <input type="text" id="userAlias" class="input-field" placeholder="e.g. Tester 04">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Task Success State</label>
+                        <select id="taskSuccess" class="input-field" style="background: white;">
+                            <option value="Success">Success (Completed Task)</option>
+                            <option value="Failure">Failure / Abandoned</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Time On Task (Seconds)</label>
+                        <input type="number" id="timeOnTask" class="input-field" placeholder="e.g. 42">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Observed System Errors</label>
+                        <input type="number" id="errorCount" class="input-field" placeholder="e.g. 1">
+                    </div>
+
+                    <button class="submit-btn" onclick="addSessionLog()">Record Tester Log</button>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: LIVE REPORT FINDINGS & IMPROVEMENT SUGGESTIONS -->
+            <div class="right-pane">
+                <div class="card">
+                    <div class="card-title">📊 Calculated Usability Metrics</div>
+                    
+                    <div class="metrics-summary-bar">
+                        <div class="stat-box">
+                            <div class="stat-num" id="avgSuccess">100%</div>
+                            <div class="stat-lbl">Avg Success Rate</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num" id="avgTime">32s</div>
+                            <div class="stat-lbl">Avg Time-on-Task</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num" id="totalErrors">1</div>
+                            <div class="stat-lbl">Total Misclicks</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">⏱ Recorded Observation History</div>
+                    
+                    <table class="log-table">
+                        <thead>
+                            <tr>
+                                <th>Tester</th>
+                                <th>Assigned Scenario</th>
+                                <th>Outcome</th>
+                                <th>Time</th>
+                                <th>Errors</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTableBody">
+                            <tr>
+                                <td>Tester 01</td>
+                                <td>[Scenario A]</td>
+                                <td><span class="badge badge-success">Success</span></td>
+                                <td>28s</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>Tester 02</td>
+                                <td>[Scenario A]</td>
+                                <td><span class="badge badge-success">Success</span></td>
+                                <td>36s</td>
+                                <td>1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- DESIGN IMPROVEMENT SUGGESTIONS SECTION -->
+                <div class="card">
+                    <div class="card-title">💡 Iterative Design Improvements</div>
+                    <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6;">
+                        Based on the logged session findings above, the algorithm auto-generates specific framework adaptations:
+                    </p>
+                    
+                    <div class="insights-box">
+                        <strong style="font-size: 14px; display: block; margin-bottom: 4px;">🎯 UX Iteration Recommendation:</strong>
+                        <p id="recommendationText" style="font-size: 13px; color: #1e4620; line-height: 1.5;">
+                            Current success parameters remain high. Focus on refining input field autofocus to shave down the average completion speed below 30 seconds.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- LIVE DATA AGGREGATION & REPORT MATRIX LOGIC -->
+    <script>
+        // Default seed data for the dashboard metrics
+        let testRecords = [
+            { alias: "Tester 01", scenario: "[Scenario A]", success: "Success", time: 28, errors: 0 },
+            { alias: "Tester 02", scenario: "[Scenario A]", success: "Success", time: 36, errors: 1 }
+        ];
+
+        function addSessionLog() {
+            const alias = document.getElementById('userAlias').value.trim();
+            const scenarioFull = document.getElementById('scenarioPlan').value;
+            const scenario = scenarioFull.split(' ')[0]; // Pull short identifier [Scenario X]
+            const success = document.getElementById('taskSuccess').value;
+            const time = parseInt(document.getElementById('timeOnTask').value);
+            const errors = parseInt(document.getElementById('errorCount').value);
+
+            // Guard validation
+            if(!alias || isNaN(time) || isNaN(errors)) {
+                alert('Please fill out all operational observer fields before committing the data entry.');
+                return;
+            }
+
+            // Append object to list structure
+            testRecords.push({ alias, scenario, success, time, errors });
+            
+            // Redraw state
+            updateDashboardView();
+
+            // Clear input fields
+            document.getElementById('userAlias').value = '';
+            document.getElementById('timeOnTask').value = '';
+            document.getElementById('errorCount').value = '';
+        }
+
+        function updateDashboardView() {
+            const tbody = document.getElementById('logTableBody');
+            tbody.innerHTML = '';
+
+            let totalTime = 0;
+            let successCount = 0;
+            let errorSum = 0;
+
+            testRecords.forEach(record => {
+                totalTime += record.time;
+                errorSum += record.errors;
+                if(record.success === "Success") successCount++;
+
+                const tr = document.createElement('tr');
+                const badgeClass = record.success === "Success" ? "badge-success" : "badge-fail";
+                
+                tr.innerHTML = `
+                    <td><strong>${record.alias}</strong></td>
+                    <td style="color: var(--text-muted);">${record.scenario}</td>
+                    <td><span class="badge ${badgeClass}">${record.success}</span></td>
+                    <td>${record.time}s</td>
+                    <td>${record.errors}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Calculate metric values
+            const totalRecords = testRecords.length;
+            const successRate = Math.round((successCount / totalRecords) * 100);
+            const avgTime = Math.round(totalTime / totalRecords);
+
+            // Update DOM metrics elements
+            document.getElementById('avgSuccess').innerText = successRate + "%";
+            document.getElementById('avgTime').innerText = avgTime + "s";
+            document.getElementById('totalErrors').innerText = errorSum;
+
+            // Dynamically alter layout recommendation based on user entry metrics
+            const recText = document.getElementById('recommendationText');
+            if (successRate < 75) {
+                recText.innerText = "CRITICAL ALERT: Success metrics dropped below baseline threshold. Immediate heuristic revision required on navigation pathways to prevent task drop-offs.";
+                recText.parentElement.style.backgroundColor = "#fff5f5";
+                recText.parentElement.style.borderLeftColor = "var(--coral-accent)";
+                recText.style.color = "#6b21a8";
+            } else if (errorSum > totalRecords * 1.5) {
+                recText.innerText = "USABILITY WARNING: High concentration of click errors observed. Redesign clickable targets and buttons with higher padding thresholds to alleviate accidental user selections.";
+                recText.parentElement.style.backgroundColor = "#fffbeb";
+                recText.parentElement.style.borderLeftColor = "var(--warning)";
+                recText.style.color = "#78350f";
+            } else {
+                recText.innerText = "OPTIMAL STATE: Systems performing within normal ranges. Target micro-copy visual changes to optimize current system completion speeds.";
+                recText.parentElement.style.backgroundColor = "#f0fdf4";
+                recText.parentElement.style.borderLeftColor = "var(--success)";
+                recText.style.color = "#1e4620";
+            }
+        }
+    </script>
+</body>
+</html>
